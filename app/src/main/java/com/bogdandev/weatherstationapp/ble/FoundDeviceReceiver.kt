@@ -15,6 +15,7 @@ class FoundDeviceReceiver(
                     BluetoothDevice.EXTRA_DEVICE,
                     BluetoothDevice::class.java
                 )
+                device?.let(onDeviceFound)
             }
         }
 
