@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.io.IOException
 import java.util.UUID
 
-const val SERVICE_UUID:String = "..." // todo
+const val SERVICE_UUID:String = "a0624a2f-ce7e-479c-8901-7a6659826eb1" // Hardcoded random UUID for WeatherStationService
 
 @Suppress("MissingPermission")
 class AndroidBluetoothController(

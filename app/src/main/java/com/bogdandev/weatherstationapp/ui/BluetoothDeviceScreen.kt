@@ -3,6 +3,7 @@ package com.bogdandev.weatherstationapp.ui
 
 import android.bluetooth.BluetoothDevice
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,10 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 
@@ -32,45 +35,68 @@ fun BluetoothDeviceScreen(
     state: BluetoothUIState,
     onStartScan: () -> Unit,
     onStopScan: () -> Unit,
+    onDeviceClick : (BluetoothDeviceDomain) -> Unit,
     navController: NavController = rememberNavController(),
 ) {
-    Surface(modifier) {
-        Column(
-            modifier.padding(top = 45.dp)
-        )
-        {
-            Column(modifier.fillMaxSize()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
+    when {
+        state.isConnecting-> {
+            Surface(modifier) {
+                Column(
+                    modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    CircularProgressIndicator()
+                    Text(text="Connecting ...")
+                }
+            }
+        }
+        else -> {
+            Surface(modifier) {
+                Column(
+                    modifier.padding(top = 45.dp)
                 )
                 {
-                    Button(onClick = onStartScan) {
-                        Text(text = "Start scan")
-                    }
-                    Button(onClick = onStopScan) {
-                        Text(text = "Stop scan")
+                    Column(modifier.fillMaxSize()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        {
+                            Button(onClick = onStartScan) {
+                                Text(text = "Start scan")
+                                modifier.padding(end = 12.dp)
+                            }
+                            Button(onClick = onStopScan) {
+                                Text(text = "Stop scan")
+                            }
+                        }
+                        BluetoothDeviceList(
+                            pairedDevices = state.pairedDevices,
+                            scannedDevices = state.scannedDevices,
+                            onDeviceClick = onDeviceClick,
+                        )
+
+                        GoBack(
+                            modifier = modifier,
+                            navController = navController
+                        )
+
                     }
                 }
-                BluetoothDeviceList(
-                    pairedDevices = state.pairedDevices,
-                    scannedDevices = state.scannedDevices,
-                )
-
-                GoBack(
-                    modifier = modifier,
-                    navController = navController
-                )
-
             }
         }
     }
-}
+
+
+    }
+
 
 
 @Composable
 fun BluetoothDeviceList(
     pairedDevices: List<BluetoothDeviceDomain>,
     scannedDevices: List<BluetoothDeviceDomain>,
+    onDeviceClick: (BluetoothDeviceDomain) -> Unit,
     modifier: Modifier = Modifier
 
 ) {
@@ -92,7 +118,7 @@ fun BluetoothDeviceList(
             DeviceRow(
                 name = device.name ?: "Unknown device",
                 address = device.address,
-                onClick = { device },
+                onClick = { onDeviceClick(device)},
             )
         }
 
@@ -112,7 +138,7 @@ fun BluetoothDeviceList(
             DeviceRow(
                 name = device.name ?: "Unknown device",
                 address = device.address,
-                onClick = { device },
+                onClick = { onDeviceClick(device)},
             )
         }
 

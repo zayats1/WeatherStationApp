@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -104,11 +105,18 @@ class MainActivity : ComponentActivity() {
                     }
                     composable(route = Screen.BLUETOOTH_SCREEN.toString()) {
                         val state by bluetoothModel.state.collectAsState()
+
+                        LaunchedEffect(key1=state.errorMessage) {
+                            state.errorMessage?.let { message ->
+                                Toast.makeText(applicationContext,message, Toast.LENGTH_LONG).show()
+                            }
+                        }
                             BluetoothDeviceScreen(
                                 modifier = Modifier,
                                 state = state,
                                 onStartScan = bluetoothModel::startScan,
                                 onStopScan = bluetoothModel::stopScan,
+                                onDeviceClick = bluetoothModel::connectToDevice,
                                 navController = navController,
                             )
                     }
