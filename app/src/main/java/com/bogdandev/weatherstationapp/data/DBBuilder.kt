@@ -21,6 +21,6 @@ object DBBuilder {
         Room.databaseBuilder(
             context.applicationContext,
             WeatherStationDB::class.java,
-            "WeatherStationIPDB"
+            "WeatherStationIPDB" // backwards compat
         ).build()
 }
