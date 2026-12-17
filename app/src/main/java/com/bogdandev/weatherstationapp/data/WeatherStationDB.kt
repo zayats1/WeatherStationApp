@@ -7,6 +7,6 @@ import androidx.room.RoomDatabase
     entities = [SavedProviders::class],
     version = 1
 )
-abstract class WeatherStationIPDB : RoomDatabase() {
+abstract class WeatherStationDB : RoomDatabase() {
     abstract val savedProvidersDao: SavedProvidersDao
 }
