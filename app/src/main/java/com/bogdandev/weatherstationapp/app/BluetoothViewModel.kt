@@ -73,6 +73,7 @@ class BluetoothViewModel @Inject constructor(
         }
     }
 
+
     private fun Flow<ConnectionResult>.listen(): Job {
         return onEach { result ->
             when (result) {
