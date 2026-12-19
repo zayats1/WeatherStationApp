@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -77,14 +78,14 @@ class MainActivity : ComponentActivity() {
             val navController = rememberNavController()
 
             TheAppTheme {
-                LaunchedEffect(
-                    permissionLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.BLUETOOTH_SCAN,
-                            Manifest.permission.BLUETOOTH_CONNECT
-                        )
-                    )
-                ) { }
+//                LaunchedEffect(
+//                    permissionLauncher.launch(
+//                        arrayOf(
+//                            Manifest.permission.BLUETOOTH_SCAN,
+//                            Manifest.permission.BLUETOOTH_CONNECT
+//                        )
+//                    )
+//                ) { }
                 NavHost(
                     navController = navController,
                     startDestination = Screen.MAIN.toString()
@@ -104,7 +105,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(route = Screen.BLUETOOTH_SCREEN.toString()) {
-                        val state by bluetoothModel.state.collectAsState()
+                        val state by bluetoothModel.state.collectAsStateWithLifecycle()
 
                         LaunchedEffect(key1=state.errorMessage) {
                             state.errorMessage?.let { message ->
@@ -117,6 +118,7 @@ class MainActivity : ComponentActivity() {
                                 onStartScan = bluetoothModel::startScan,
                                 onStopScan = bluetoothModel::stopScan,
                                 onDeviceClick = bluetoothModel::connectToDevice,
+                                disconnectFromDevice = bluetoothModel::disconnectFromDevice,
                                 navController = navController,
                             )
                     }

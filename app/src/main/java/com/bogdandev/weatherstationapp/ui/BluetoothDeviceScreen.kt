@@ -1,7 +1,6 @@
 package com.bogdandev.weatherstationapp.ui
 
 
-import android.bluetooth.BluetoothDevice
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.bogdandev.weatherstationapp.app.BluetoothUIState
-import com.bogdandev.weatherstationapp.ble.BluetoothDeviceDomain
+import com.bogdandev.weatherstationapp.bluetooth.BluetoothDeviceDomain
 
 
 @Composable
@@ -35,6 +34,7 @@ fun BluetoothDeviceScreen(
     state: BluetoothUIState,
     onStartScan: () -> Unit,
     onStopScan: () -> Unit,
+    disconnectFromDevice : () -> Unit,
     onDeviceClick : (BluetoothDeviceDomain) -> Unit,
     navController: NavController = rememberNavController(),
 ) {
@@ -64,10 +64,16 @@ fun BluetoothDeviceScreen(
                         {
                             Button(onClick = onStartScan) {
                                 Text(text = "Start scan")
-                                modifier.padding(end = 12.dp)
+                                modifier.padding(end = 4.dp)
                             }
                             Button(onClick = onStopScan) {
                                 Text(text = "Stop scan")
+
+                            }
+                          if(state.isConnected) {
+                                Button(onClick = disconnectFromDevice) {
+                                    Text(text = "Disconnect")
+                                }
                             }
                         }
                         BluetoothDeviceList(

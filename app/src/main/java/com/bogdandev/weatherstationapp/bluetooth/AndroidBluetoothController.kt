@@ -1,4 +1,4 @@
-package com.bogdandev.weatherstationapp.ble
+package com.bogdandev.weatherstationapp.bluetooth
 
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
@@ -8,9 +8,9 @@ import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,15 +18,16 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.io.IOException
 import java.util.UUID
 
 const val SERVICE_UUID:String = "a0624a2f-ce7e-479c-8901-7a6659826eb1" // Hardcoded random UUID for WeatherStationService
+// const val SERVICE_UUID:String = "..." // for debug
 
 @Suppress("MissingPermission")
 class AndroidBluetoothController(
@@ -95,7 +96,7 @@ class AndroidBluetoothController(
 
 
     override fun startDiscovery() {
-        if (!hasPermission(Manifest.permission.BLUETOOTH_CONNECT)) {
+        if (!hasPermission(Manifest.permission.BLUETOOTH_SCAN)) {
             return
         }
 
@@ -104,7 +105,12 @@ class AndroidBluetoothController(
             IntentFilter(BluetoothDevice.ACTION_FOUND)
         )
         updatePairedDevices()
-        bluetoothAdapter?.startDiscovery()
+        Log.d("BT", "Starting discovery")
+       val started =    bluetoothAdapter?.startDiscovery()
+
+
+
+        Log.d("BT", "Discovery started: $started")
     }
 
     override fun stopDiscovery() {
@@ -123,35 +129,51 @@ class AndroidBluetoothController(
 
     override fun connectToDevice(deviceDomain: BluetoothDeviceDomain): Flow<ConnectionResult> {
         return flow {
-            if (!hasPermission((Manifest.permission.BLUETOOTH_CONNECT))){
+            if (!hasPermission(Manifest.permission.BLUETOOTH_CONNECT)) {
                 throw SecurityException("No Bluetooth connect permission")
             }
 
+            val adapter = bluetoothAdapter
+                ?: throw IOException("Bluetooth adapter unavailable")
 
-            val bluetoothDevice = bluetoothAdapter?.getRemoteDevice(deviceDomain.address)
+            val device = adapter.getRemoteDevice(deviceDomain.address)
 
-            currentClientSocket = bluetoothDevice?.createRfcommSocketToServiceRecord(
-                UUID.fromString(SERVICE_UUID))
-
-            stopDiscovery() // no point to discover new devices after establishing the connection
-
-            if (bluetoothAdapter?.bondedDevices?.contains(bluetoothDevice) == false) {
-
+            // Stop discovery before connecting.
+            if (hasPermission(Manifest.permission.BLUETOOTH_SCAN)) {
+                adapter.cancelDiscovery()
             }
 
-            currentClientSocket?.let { socket ->
-                try {
-                    socket.connect()
-                    emit(ConnectionResult.ConnectionEstablished)
-                } catch (e: IOException) {
-                    socket.close()
-                    currentClientSocket = null
-                    emit(ConnectionResult.Error("Connection was interrupted"))
-                }
+            val socket = device.createRfcommSocketToServiceRecord(
+                UUID.fromString(SERVICE_UUID)
+            )
+
+            currentClientSocket = socket
+
+            try {
+                socket.connect()
+
+                emit(ConnectionResult.ConnectionEstablished)
+
+            } catch (e: IOException) {
+                socket.close()
+                currentClientSocket = null
+
+                emit(
+                    ConnectionResult.Error(
+                        e.localizedMessage ?: "Connection failed"
+                    )
+                )
             }
-        }.onCompletion {
+
+        }.catch { throwable ->
             closeConnection()
-        }.flowOn(Dispatchers.IO)    // execution on the IO thread
+
+            emit(
+                ConnectionResult.Error(
+                    throwable.localizedMessage ?: "Bluetooth connection failed"
+                )
+            )
+        }.flowOn(Dispatchers.IO)
     }
 
     override fun closeConnection() {

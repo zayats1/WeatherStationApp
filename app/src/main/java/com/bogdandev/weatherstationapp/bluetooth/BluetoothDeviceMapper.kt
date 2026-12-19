@@ -1,4 +1,4 @@
-package com.bogdandev.weatherstationapp.ble
+package com.bogdandev.weatherstationapp.bluetooth
 
 import android.Manifest
 import android.bluetooth.BluetoothDevice

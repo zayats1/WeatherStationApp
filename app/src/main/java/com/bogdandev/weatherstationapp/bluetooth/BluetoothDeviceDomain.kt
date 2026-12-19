@@ -1,4 +1,4 @@
-package com.bogdandev.weatherstationapp.ble
+package com.bogdandev.weatherstationapp.bluetooth
 
 data class BluetoothDeviceDomain(
     val name: String?,

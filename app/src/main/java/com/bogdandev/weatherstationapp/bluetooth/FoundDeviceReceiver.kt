@@ -1,4 +1,4 @@
-package com.bogdandev.weatherstationapp.ble
+package com.bogdandev.weatherstationapp.bluetooth
 
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver

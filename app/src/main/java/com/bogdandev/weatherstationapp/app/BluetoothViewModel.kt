@@ -2,11 +2,10 @@ package com.bogdandev.weatherstationapp.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bogdandev.weatherstationapp.ble.BluetoothController
-import com.bogdandev.weatherstationapp.ble.BluetoothDeviceDomain
-import com.bogdandev.weatherstationapp.ble.ConnectionResult
+import com.bogdandev.weatherstationapp.bluetooth.BluetoothController
+import com.bogdandev.weatherstationapp.bluetooth.BluetoothDeviceDomain
+import com.bogdandev.weatherstationapp.bluetooth.ConnectionResult
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
