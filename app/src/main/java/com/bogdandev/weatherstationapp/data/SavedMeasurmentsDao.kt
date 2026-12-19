@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface SavedMeasurementsDao {
     @Query(
-        """SELECT datetime, temperature, pressure, humidity 
+        """SELECT timestamp, temperature, pressure, humidity 
             FROM SavedMeasurements 
-            WHERE datetime BETWEEN :timeFrom AND :timeTo
-            ORDER BY datetime ASC 
+            WHERE timestamp BETWEEN :timeFrom AND :timeTo
+            ORDER BY timestamp ASC 
             """
     )
     fun getMeasurementsInTime(timeFrom: Long , timeTo: Long): Flow<List<SavedMeasurements>>

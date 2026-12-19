@@ -3,6 +3,8 @@ package com.bogdandev.weatherstationapp.app
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bogdandev.weatherstationapp.data.SavedMeasurements
+import com.bogdandev.weatherstationapp.data.SavedMeasurementsDao
 import com.bogdandev.weatherstationapp.data.SavedProviders
 import com.bogdandev.weatherstationapp.data.SavedProvidersDao
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +27,7 @@ import kotlinx.serialization.json.Json
 import java.net.ConnectException
 import java.net.SocketException
 import javax.inject.Inject
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 const val TIMEOUT_MS: Long = 1000L
@@ -34,7 +37,8 @@ val DEFAULT_STATION: SavedProviders = SavedProviders(
 )
 
 @HiltViewModel
-class WeatherStationViewModel @Inject constructor(private val savedProvidersDao: SavedProvidersDao) :
+class WeatherStationViewModel @Inject constructor(private val savedProvidersDao: SavedProvidersDao,
+                                                  private val savedMeasurementsDao: SavedMeasurementsDao) :
     ViewModel() {
     private var isActive = true
     private val client = HttpClient(CIO)
@@ -99,14 +103,28 @@ class WeatherStationViewModel @Inject constructor(private val savedProvidersDao:
 
                 }
                 val responseBody = response.bodyAsText()
-                if (!responseBody.isEmpty()) {
+                if (responseBody.isNotEmpty()) {
                     isConnected = true
                 }
                 Log.d("fetchWeatherInfo response", response.toString())
                 Log.d("fetchWeatherInfo content", responseBody)
                 try {
                     this._weatherInfo.value = Json.decodeFromString<WeatherInfo>(responseBody)
-                    Log.d("fetchWeatherInfo JSON", this._weatherInfo.value.toString())
+                    val measurements = this._weatherInfo.value;
+                    Log.d("fetchWeatherInfo JSON", measurements.toString())
+                    val currentTime = Clock.System.now()
+                    val timestamp = currentTime.toEpochMilliseconds()
+                    val savedMeasurements = SavedMeasurements(
+                        temperature = measurements.temperature,
+                        pressure = measurements.pressure,
+                        humidity = measurements.humidity,
+                        timestamp = timestamp,
+                    )
+                    withContext(Dispatchers.IO) {
+                        savedMeasurementsDao.insertAll(
+                            savedMeasurements
+                    )
+                    }
 
                 } catch (e: SerializationException) {
                     Log.w("fetchWeatherInfo json", e.toString())

@@ -6,8 +6,8 @@ import androidx.room.PrimaryKey
 
 @Entity
 data class SavedMeasurements(
-    @PrimaryKey @ColumnInfo(name = "datetime") val datetime: Long,
-    @ColumnInfo(name = "temperature") val temperature: Float,
-    @ColumnInfo(name = "pressure") val pressure: Float,
-    @ColumnInfo(name = "humidity") val humidity: Float,
+    @PrimaryKey @ColumnInfo(name = "timestamp") val timestamp: Long,
+    @ColumnInfo(name = "temperature") val temperature: Double,
+    @ColumnInfo(name = "pressure") val pressure: Double,
+    @ColumnInfo(name = "humidity") val humidity: Double,
 )
