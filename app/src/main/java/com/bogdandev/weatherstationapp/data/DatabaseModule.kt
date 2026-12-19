@@ -20,4 +20,8 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideSavedProvidersDao(db: WeatherStationDB): SavedProvidersDao = db.savedProvidersDao
+
+    @Provides
+    @Singleton
+    fun provideSavedMeasurementsDao(db: WeatherStationDB): SavedMeasurementsDao = db.savedMeasurementsDao
 }
