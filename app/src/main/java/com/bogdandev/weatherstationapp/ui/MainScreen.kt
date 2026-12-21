@@ -2,6 +2,7 @@ package com.bogdandev.weatherstationapp.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,14 +41,25 @@ fun MainScreen(
     val weatherInfo by model.weatherInfo.collectAsStateWithLifecycle()
     val isConnected by model.isConnected.collectAsStateWithLifecycle()
     val isSi by model.isSi.collectAsStateWithLifecycle()
-    Weather(
-        modifier,
-        weatherInfo,
-        isSi,
-        isConnected,
-        navController
-    )
-
+    Surface(modifier) {
+        Column(
+            modifier.padding(top = 45.dp)
+        ) {
+            Weather(
+                modifier,
+                weatherInfo,
+                isSi,
+                isConnected,
+            )
+            DisplayBar(modifier = modifier) {
+                Settings(modifier = modifier, navController = navController)
+                GoChart(
+                    modifier = modifier,
+                    navController = navController,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -56,7 +68,6 @@ fun Weather(
     weatherInfo: WeatherInfo,
     isSi: Boolean,
     isConnected: Boolean,
-    navController: NavController = rememberNavController(),
 ) {
 
     val (info, tempUnit, pressureUnit) = if (isSi) {
@@ -67,10 +78,7 @@ fun Weather(
 
     fun roundIt(value: Double): String = "%.3f".format(value)
 
-    Surface(modifier) {
-        Column(
-            modifier.padding(top = 45.dp)
-        )
+      Column(modifier)
         {
             DateAndTimeBar(modifier)
             PressureBar(
@@ -89,13 +97,10 @@ fun Weather(
                 isConnected = isConnected,
                 modifier = modifier
             )
-            Settings(
-                navController = navController,
-                modifier = modifier
-            )
+
         }
     }
-}
+
 
 
 @Preview(showBackground = true)
@@ -104,11 +109,8 @@ fun Settings(
     modifier: Modifier = Modifier,
     navController: NavController = rememberNavController(),
 ) {
-    DisplayBar(modifier) {
-        Text(
-            text = "Settings",
-            modifier = modifier.padding(start = 10.dp, end = 20.dp)
-        )
+
+
         Button(
             modifier = modifier
                 .size(150.dp)
@@ -132,10 +134,38 @@ fun Settings(
             )
         }
     }
-}
 
+    @Preview(showBackground = true)
+    @Composable
+    fun GoChart(
+        modifier: Modifier = Modifier,
+        navController: NavController = rememberNavController(),
+    ) {
+            Button(
+                modifier = modifier
+                    .size(150.dp)
+                    .padding(end = 2.dp)
+                    .clip(CircleShape),
+                colors = ButtonColors(
+                    contentColor = Color.Magenta,
+                    disabledContainerColor = Color.Transparent,
+                    disabledContentColor = Color.Transparent,
+                    containerColor = Color.Transparent,
+                ),
+                onClick = {
+                    navController.navigate(Screen.CHART.toString())
+                }
+            ) {
+                Image(
+                    painter = painterResource(
+                        R.mipmap.chart_foreground
+                    ),
+                    contentDescription = null
+                )
+            }
+        }
 
-@Preview(showBackground = true)
+    @Preview(showBackground = true)
 @Composable
 fun NetworkStatus(modifier: Modifier = Modifier, isConnected: Boolean = false) {
     DisplayBar(modifier) {
