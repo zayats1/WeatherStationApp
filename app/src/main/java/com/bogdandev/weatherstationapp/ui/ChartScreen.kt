@@ -13,6 +13,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
@@ -41,12 +42,12 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
     var showDatePicker by remember {
         mutableStateOf(false)
     }
-
+    Surface(modifier.fillMaxSize()) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(16.dp, top =40.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         TimeRangeSelector(
@@ -91,7 +92,7 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
             }
         )
 
-
+    }
     }
 
 
