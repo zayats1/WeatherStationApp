@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.bogdandev.weatherstationapp.app.WeatherStationViewModel
+import com.bogdandev.weatherstationapp.app.celsiusToFahrenheit
+import com.bogdandev.weatherstationapp.app.kPaToAtm
 import com.bogdandev.weatherstationapp.data.TimeRange
 import com.patrykandpatrick.vico.compose.common.vicoTheme
 
@@ -42,6 +44,9 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
     var showDatePicker by remember {
         mutableStateOf(false)
     }
+
+    val isSI by model.isSi.collectAsState()
+
     Surface(modifier.fillMaxSize()) {
     Column(
         modifier = modifier
@@ -60,13 +65,27 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
                 }
             }
         )
+        val displayMeasurements = remember(measurements,isSI){
+        measurements.map { measurement ->
+                if (isSI) {
+                    measurement
+                } else {
+                    measurement.copy(
+                    temperature = celsiusToFahrenheit(measurement.temperature),
+                    pressure = kPaToAtm(measurement.pressure)
+                    )
+                }
+            }
+        }
 
-        if (measurements.isEmpty()) {
+
+
+        if (displayMeasurements.isEmpty()) {
             Text("No measurements available for this period.")
         } else {
-            TemperatureChart(measurements)
-            PressureChart(measurements)
-            HumidityChart(measurements)
+            TemperatureChart(displayMeasurements, isSi = isSI)
+            PressureChart(displayMeasurements, isSi = isSI)
+            HumidityChart(displayMeasurements, isSi = isSI)
         }
         DisplayBar(modifier = modifier) {
             DeleteMeasurementsButton(
