@@ -23,13 +23,13 @@ class WeatherInfoTest {
 
     @Test
     fun kPaToAtm() {
-        val atm = weatherInfo.kPaToAtm(weatherInfo.pressure)
+        val atm = kPaToAtm(weatherInfo.pressure)
         assertEquals(1.0 + 2.9e-10, atm, TOLERANCE)
     }
 
     @Test
     fun celsiusToFahrenheit() {
-        val t = weatherInfo.celsiusToFahrenheit(weatherInfo.temperature)
+        val t = celsiusToFahrenheit(weatherInfo.temperature)
         assertEquals(68.0, t, TOLERANCE)
     }
 }
