@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,9 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.bogdandev.weatherstationapp.app.WeatherStationViewModel
 import com.bogdandev.weatherstationapp.data.TimeRange
+import com.patrykandpatrick.vico.compose.common.vicoTheme
 
 
 @Composable
@@ -42,6 +45,7 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -63,7 +67,16 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
             PressureChart(measurements)
             HumidityChart(measurements)
         }
-        GoBack(modifier = modifier,navController=navController)
+        DisplayBar(modifier = modifier) {
+            DeleteMeasurementsButton(
+                onDelete = {
+                    model.deleteSelectedMeasurements()
+                },
+                modifier = Modifier.padding(4.dp)
+            )
+
+            GoBack(modifier = modifier, navController = navController)
+        }
     }
 
     if (showDatePicker) {

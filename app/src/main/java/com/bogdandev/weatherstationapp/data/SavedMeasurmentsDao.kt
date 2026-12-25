@@ -1,7 +1,6 @@
 package com.bogdandev.weatherstationapp.data
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy.Companion.REPLACE
 import androidx.room.Query
@@ -14,14 +13,18 @@ interface SavedMeasurementsDao {
             FROM SavedMeasurements 
             WHERE timestamp BETWEEN :timeFrom AND :timeTo
             ORDER BY timestamp ASC 
-            """
+        """
     )
-    fun getMeasurementsInTime(timeFrom: Long , timeTo: Long): Flow<List<SavedMeasurements>>
+    fun getMeasurementsInTime(timeFrom: Long, timeTo: Long): Flow<List<SavedMeasurements>>
 
     @Insert(onConflict = REPLACE)
     fun insertAll(vararg measurements: SavedMeasurements)
 
-    @Delete
-    fun delete(measurements: SavedMeasurements)
+    @Query(
+        """DELETE FROM SavedMeasurements
+           WHERE timestamp BETWEEN :timeFrom AND :timeTo
+        """
+    )
+    fun deleteMeasurements( timeFrom: Long, timeTo: Long)
 }
 

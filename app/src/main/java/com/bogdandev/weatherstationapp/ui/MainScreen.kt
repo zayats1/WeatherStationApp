@@ -78,7 +78,7 @@ fun Weather(
 
     fun roundIt(value: Double): String = "%.3f".format(value)
 
-      Column(modifier)
+    Column(modifier)
         {
             DateAndTimeBar(modifier)
             PressureBar(

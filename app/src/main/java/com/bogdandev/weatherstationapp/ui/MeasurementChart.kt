@@ -19,6 +19,8 @@ import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import kotlinx.datetime.TimeZoneContext
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoScrollState
 
 import kotlin.time.Instant
 
@@ -35,6 +37,7 @@ fun MeasurementChart(
     val modelProducer = remember {
         CartesianChartModelProducer()
     }
+
 
     fun roundTo4 (value: Double ) : Double { // prevents vico crash (vico supports up to 4 digits)
         return  kotlin.math.round(value * 10_000) / 10_000
@@ -63,6 +66,8 @@ fun MeasurementChart(
             }
         }
     }
+    val zoomState = rememberVicoZoomState()
+    val scrollState = rememberVicoScrollState()
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -91,6 +96,8 @@ fun MeasurementChart(
                 )
             ),
             modelProducer = modelProducer,
+            zoomState = zoomState,
+            scrollState = scrollState,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp)

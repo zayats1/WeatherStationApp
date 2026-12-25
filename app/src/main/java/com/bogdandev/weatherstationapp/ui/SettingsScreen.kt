@@ -150,7 +150,7 @@ fun GoBack(modifier: Modifier = Modifier, navController: NavController = remembe
     DisplayBar(modifier = modifier) {
         Text(
             text = "Return!",
-            modifier = modifier.padding(start = 10.dp, end = 20.dp)
+            modifier = modifier.padding(start = 4.dp, end = 4.dp)
         )
         Button(
             onClick = {

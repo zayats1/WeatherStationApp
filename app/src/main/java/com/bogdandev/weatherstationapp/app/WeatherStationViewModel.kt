@@ -46,8 +46,10 @@ val DEFAULT_STATION: SavedProviders = SavedProviders(
 )
 
 @HiltViewModel
-class WeatherStationViewModel @Inject constructor(private val savedProvidersDao: SavedProvidersDao,
-                                                  private val savedMeasurementsDao: SavedMeasurementsDao) :
+class WeatherStationViewModel @Inject constructor(
+    private val savedProvidersDao: SavedProvidersDao,
+    private val savedMeasurementsDao: SavedMeasurementsDao
+) :
     ViewModel() {
     private var isActive = true
     private val client = HttpClient(CIO)
@@ -99,14 +101,14 @@ class WeatherStationViewModel @Inject constructor(private val savedProvidersDao:
         return providers
     }
 
-    fun getMeasurements(timeForm: Long, timeTo: Long): Flow<List<SavedMeasurements>>?{
-        var measurements : Flow<List<SavedMeasurements>>? = null
+    fun getMeasurements(timeForm: Long, timeTo: Long): Flow<List<SavedMeasurements>>? {
+        var measurements: Flow<List<SavedMeasurements>>? = null
         viewModelScope.launch {
-            withContext(Dispatchers.IO){
-                measurements = savedMeasurementsDao.getMeasurementsInTime(timeForm,timeTo)
+            withContext(Dispatchers.IO) {
+                measurements = savedMeasurementsDao.getMeasurementsInTime(timeForm, timeTo)
             }
         }
-        return  measurements
+        return measurements
     }
 
 
@@ -162,6 +164,28 @@ class WeatherStationViewModel @Inject constructor(private val savedProvidersDao:
     }
 
 
+   fun deleteSelectedMeasurements() {
+        val now = System.currentTimeMillis()
+
+        val interval: Pair<Long, Long>? = when (val range = _selectedRange.value) {
+            TimeRange.CUSTOM -> _customRange.value
+            else -> range.durationMillis?.let {
+                (now - it) to now
+            }
+        }
+        Log.d("deleteSelectedMeasurements","deleted measurements ${_selectedRange.value}")
+
+        interval?.let { (from, to) ->
+            viewModelScope.launch {
+                withContext(Dispatchers.IO) { // save to db
+                    savedMeasurementsDao.deleteMeasurements(from, to)
+                }
+            }
+
+        }
+
+    }
+
     private suspend fun fetchWeatherInfo(url: String) {
         _weatherInfo.value = WeatherInfo()
         _isConnected.value = false
@@ -195,7 +219,7 @@ class WeatherStationViewModel @Inject constructor(private val savedProvidersDao:
                     withContext(Dispatchers.IO) { // save to db
                         savedMeasurementsDao.insertAll(
                             savedMeasurements
-                    )
+                        )
                     }
 
                 } catch (e: SerializationException) {
