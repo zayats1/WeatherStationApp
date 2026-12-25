@@ -45,7 +45,7 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
         mutableStateOf(false)
     }
 
-    val isSI by model.isSi.collectAsState()
+    val isSi by model.isSi.collectAsState()
 
     Surface(modifier.fillMaxSize()) {
     Column(
@@ -65,9 +65,9 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
                 }
             }
         )
-        val displayMeasurements = remember(measurements,isSI){
+        val displayMeasurements = remember(measurements,isSi){
         measurements.map { measurement ->
-                if (isSI) {
+                if (isSi) {
                     measurement
                 } else {
                     measurement.copy(
@@ -83,9 +83,9 @@ fun ChartScreen( modifier:Modifier =Modifier,model: WeatherStationViewModel, nav
         if (displayMeasurements.isEmpty()) {
             Text("No measurements available for this period.")
         } else {
-            TemperatureChart(displayMeasurements, isSi = isSI)
-            PressureChart(displayMeasurements, isSi = isSI)
-            HumidityChart(displayMeasurements, isSi = isSI)
+            TemperatureChart(displayMeasurements, Modifier,isSi,selectedRange)
+            PressureChart(displayMeasurements, Modifier,  isSi,selectedRange)
+            HumidityChart(displayMeasurements, Modifier, isSi,selectedRange)
         }
         DisplayBar(modifier = modifier) {
             DeleteMeasurementsButton(

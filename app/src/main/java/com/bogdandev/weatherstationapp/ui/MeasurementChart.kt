@@ -7,11 +7,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.bogdandev.weatherstationapp.data.SavedMeasurements
+import com.bogdandev.weatherstationapp.data.TimeRange
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
+import com.patrykandpatrick.vico.compose.cartesian.Scroll
+import com.patrykandpatrick.vico.compose.cartesian.Zoom
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
@@ -21,6 +25,7 @@ import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import kotlinx.datetime.TimeZoneContext
 import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
 import com.patrykandpatrick.vico.compose.cartesian.rememberVicoScrollState
+
 
 import kotlin.time.Instant
 
@@ -32,7 +37,8 @@ fun MeasurementChart(
     title: String,
     unit: String,
     valueSelector: (SavedMeasurements) -> Double,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectedRange: TimeRange,
 ) {
     val modelProducer = remember {
         CartesianChartModelProducer()
@@ -44,6 +50,7 @@ fun MeasurementChart(
     }
     LaunchedEffect(measurements) {
         if (measurements.isEmpty()) return@LaunchedEffect
+
 
         val startTime = measurements.first().timestamp
 
@@ -66,42 +73,55 @@ fun MeasurementChart(
             }
         }
     }
-    val zoomState = rememberVicoZoomState()
-    val scrollState = rememberVicoScrollState()
+
+
+    val sortedMeasurements = remember(measurements) {
+        measurements.sortedBy { it.timestamp }
+    }
+
+
+
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = "$title ($unit)",
             style = MaterialTheme.typography.titleMedium
         )
+        key(selectedRange) {
 
-        CartesianChartHost(
-            chart = rememberCartesianChart(
-                rememberLineCartesianLayer(),
-                startAxis = VerticalAxis.rememberStart(
-                    valueFormatter = { _, value, _ ->
-                        "%.1f".format(value)
-                    }
+            val zoomState = rememberVicoZoomState(
+                initialZoom = Zoom.Content
+            )
+
+            val scrollState = rememberVicoScrollState(
+                initialScroll = Scroll.Absolute.Start
+            )
+            val firstTimestamp = sortedMeasurements.firstOrNull()?.timestamp ?: 0L
+            CartesianChartHost(
+                chart = rememberCartesianChart(
+                    rememberLineCartesianLayer(),
+                    startAxis = VerticalAxis.rememberStart(
+                        valueFormatter = { _, value, _ ->
+                            "%.1f".format(value)
+                        }
+                    ),
+                    bottomAxis = HorizontalAxis.rememberBottom(
+                        valueFormatter = { _, value, _ ->
+
+                            formatTimestamp(
+                                firstTimestamp + (value * 60_000).toLong()
+                            )
+                        }
+                    )
                 ),
-                bottomAxis = HorizontalAxis.rememberBottom(
-                    valueFormatter = { _, value, _ ->
-                        val timestamp =
-                            measurements.firstOrNull()?.timestamp ?: 0L
-
-                        val actualTimestamp =
-                            timestamp + (value * 60_000).toLong()
-
-                        formatTimestamp(actualTimestamp)
-                    }
-                )
-            ),
-            modelProducer = modelProducer,
-            zoomState = zoomState,
-            scrollState = scrollState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)
-        )
+                modelProducer = modelProducer,
+                zoomState = zoomState,
+                scrollState = scrollState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+            )
+        }
     }
 }
 
