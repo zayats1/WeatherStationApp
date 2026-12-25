@@ -15,9 +15,13 @@ object DatabaseModule {
     @Singleton
     fun provideDB(
         @ApplicationContext context: Context
-    ): WeatherStationIPDB = DBBuilder.getInstance(context)
+    ): WeatherStationDB = DBBuilder.getInstance(context)
 
     @Provides
     @Singleton
-    fun provideSavedProvidersDao(db: WeatherStationIPDB): SavedProvidersDao = db.savedProvidersDao
+    fun provideSavedProvidersDao(db: WeatherStationDB): SavedProvidersDao = db.savedProvidersDao
+
+    @Provides
+    @Singleton
+    fun provideSavedMeasurementsDao(db: WeatherStationDB): SavedMeasurementsDao = db.savedMeasurementsDao
 }

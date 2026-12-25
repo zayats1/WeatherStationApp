@@ -3,8 +3,11 @@ package com.bogdandev.weatherstationapp.app
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bogdandev.weatherstationapp.data.SavedMeasurements
+import com.bogdandev.weatherstationapp.data.SavedMeasurementsDao
 import com.bogdandev.weatherstationapp.data.SavedProviders
 import com.bogdandev.weatherstationapp.data.SavedProvidersDao
+import com.bogdandev.weatherstationapp.data.TimeRange
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -15,9 +18,17 @@ import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
@@ -25,6 +36,7 @@ import kotlinx.serialization.json.Json
 import java.net.ConnectException
 import java.net.SocketException
 import javax.inject.Inject
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 const val TIMEOUT_MS: Long = 1000L
@@ -34,7 +46,10 @@ val DEFAULT_STATION: SavedProviders = SavedProviders(
 )
 
 @HiltViewModel
-class WeatherStationViewModel @Inject constructor(private val savedProvidersDao: SavedProvidersDao) :
+class WeatherStationViewModel @Inject constructor(
+    private val savedProvidersDao: SavedProvidersDao,
+    private val savedMeasurementsDao: SavedMeasurementsDao
+) :
     ViewModel() {
     private var isActive = true
     private val client = HttpClient(CIO)
@@ -86,6 +101,91 @@ class WeatherStationViewModel @Inject constructor(private val savedProvidersDao:
         return providers
     }
 
+    fun getMeasurements(timeForm: Long, timeTo: Long): Flow<List<SavedMeasurements>>? {
+        var measurements: Flow<List<SavedMeasurements>>? = null
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                measurements = savedMeasurementsDao.getMeasurementsInTime(timeForm, timeTo)
+            }
+        }
+        return measurements
+    }
+
+
+    private val _selectedRange =
+        MutableStateFlow(TimeRange.LAST_HOUR)
+
+    val selectedRange = _selectedRange.asStateFlow()
+
+    private val _customRange =
+        MutableStateFlow<Pair<Long, Long>?>(null)
+
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val measurements: StateFlow<List<SavedMeasurements>> =
+        combine(
+            _selectedRange,
+            _customRange
+        ) { range, custom ->
+            val now = System.currentTimeMillis()
+
+            when (range) {
+                TimeRange.CUSTOM -> custom
+                else -> {
+                    val duration = range.durationMillis
+                    if (duration != null) {
+                        (now - duration) to now
+                    } else {
+                        null
+                    }
+                }
+            }
+        }.flatMapLatest { interval ->
+            if (interval == null) {
+                flowOf(emptyList())
+            } else {
+                savedMeasurementsDao.getMeasurementsInTime(
+                    timeFrom = interval.first,
+                    timeTo = interval.second
+                )
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+
+    fun selectRange(range: TimeRange) {
+        _selectedRange.value = range
+    }
+
+    fun setCustomRange(from: Long, to: Long) {
+        _customRange.value = from to to
+    }
+
+
+   fun deleteSelectedMeasurements() {
+        val now = System.currentTimeMillis()
+
+        val interval: Pair<Long, Long>? = when (val range = _selectedRange.value) {
+            TimeRange.CUSTOM -> _customRange.value
+            else -> range.durationMillis?.let {
+                (now - it) to now
+            }
+        }
+        Log.d("deleteSelectedMeasurements","deleted measurements ${_selectedRange.value}")
+
+        interval?.let { (from, to) ->
+            viewModelScope.launch {
+                withContext(Dispatchers.IO) { // save to db
+                    savedMeasurementsDao.deleteMeasurements(from, to)
+                }
+            }
+
+        }
+
+    }
+
     private suspend fun fetchWeatherInfo(url: String) {
         _weatherInfo.value = WeatherInfo()
         _isConnected.value = false
@@ -99,14 +199,28 @@ class WeatherStationViewModel @Inject constructor(private val savedProvidersDao:
 
                 }
                 val responseBody = response.bodyAsText()
-                if (!responseBody.isEmpty()) {
+                if (responseBody.isNotEmpty()) {
                     isConnected = true
                 }
                 Log.d("fetchWeatherInfo response", response.toString())
                 Log.d("fetchWeatherInfo content", responseBody)
                 try {
                     this._weatherInfo.value = Json.decodeFromString<WeatherInfo>(responseBody)
-                    Log.d("fetchWeatherInfo JSON", this._weatherInfo.value.toString())
+                    val measurements = this._weatherInfo.value;
+                    Log.d("fetchWeatherInfo JSON", measurements.toString())
+                    val currentTime = Clock.System.now()
+                    val timestamp = currentTime.toEpochMilliseconds()
+                    val savedMeasurements = SavedMeasurements(
+                        temperature = measurements.temperature,
+                        pressure = measurements.pressure,
+                        humidity = measurements.humidity,
+                        timestamp = timestamp,
+                    )
+                    withContext(Dispatchers.IO) { // save to db
+                        savedMeasurementsDao.insertAll(
+                            savedMeasurements
+                        )
+                    }
 
                 } catch (e: SerializationException) {
                     Log.w("fetchWeatherInfo json", e.toString())

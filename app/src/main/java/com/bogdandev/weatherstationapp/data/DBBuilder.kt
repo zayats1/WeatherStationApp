@@ -6,11 +6,11 @@ import kotlin.concurrent.Volatile
 
 object DBBuilder {
     @Volatile
-    private var INSTANCE: WeatherStationIPDB? = null
+    private var INSTANCE: WeatherStationDB? = null
 
-    fun getInstance(context: Context): WeatherStationIPDB {
+    fun getInstance(context: Context): WeatherStationDB {
         if (INSTANCE == null) {
-            synchronized(WeatherStationIPDB::class) {
+            synchronized(WeatherStationDB::class) {
                 INSTANCE = buildRoomDB(context)
             }
         }
@@ -20,7 +20,7 @@ object DBBuilder {
     private fun buildRoomDB(context: Context) =
         Room.databaseBuilder(
             context.applicationContext,
-            WeatherStationIPDB::class.java,
-            "WeatherStationIPDB"
+            WeatherStationDB::class.java,
+            "WeatherStationIPDB" // backwards compat
         ).build()
 }

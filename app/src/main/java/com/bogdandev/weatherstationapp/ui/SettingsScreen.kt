@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,7 +47,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier, model: WeatherStationViewModel = hiltViewModel(),
     navController: NavController = rememberNavController()
 ) {
-    Surface(modifier) {
+    Surface(modifier.fillMaxSize()) {
         Column(
             modifier.padding(top = 45.dp)
         ) {
@@ -150,7 +151,7 @@ fun GoBack(modifier: Modifier = Modifier, navController: NavController = remembe
     DisplayBar(modifier = modifier) {
         Text(
             text = "Return!",
-            modifier = modifier.padding(start = 10.dp, end = 20.dp)
+            modifier = modifier.padding(start = 4.dp, end = 4.dp)
         )
         Button(
             onClick = {
