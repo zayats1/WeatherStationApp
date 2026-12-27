@@ -16,6 +16,7 @@ import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
+import io.ktor.client.request.post
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,6 +46,7 @@ val DEFAULT_STATION: SavedProviders = SavedProviders(
     url = "http://192.168.1.1"
 )
 
+const val ACTUATOR: String = "/set_led"
 @HiltViewModel
 class WeatherStationViewModel @Inject constructor(
     private val savedProvidersDao: SavedProvidersDao,
@@ -63,6 +65,9 @@ class WeatherStationViewModel @Inject constructor(
         DEFAULT_STATION
     )
     val savedProvider = _savedProvider.asStateFlow()
+
+    private var _isActuatorOn = MutableStateFlow(false)
+    val isActuatorOn  = _isActuatorOn .asStateFlow()
 
     init {
         //Do your database's operations here
@@ -185,6 +190,40 @@ class WeatherStationViewModel @Inject constructor(
         }
 
     }
+
+
+    fun actuatorOn(url:String) {
+            toggleActuator(
+                true,
+                url
+            )
+    }
+
+    fun actuatorOff(url:String) {
+        toggleActuator(
+            false,
+            url
+        )
+    }
+
+
+    fun toggleActuator(state: Boolean, url: String){
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                Log.d("toggleActuator", "ActuatorState${state}")
+                try {
+                    val response = client.post(url + ACTUATOR) {
+                        timeout {
+                            requestTimeoutMillis = TIMEOUT_MS
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.e("toggleActuator", e.toString())
+                }
+            }
+        }
+    }
+
 
     private suspend fun fetchWeatherInfo(url: String) {
         _weatherInfo.value = WeatherInfo()
