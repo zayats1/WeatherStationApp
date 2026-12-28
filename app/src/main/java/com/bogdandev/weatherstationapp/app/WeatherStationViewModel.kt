@@ -40,13 +40,13 @@ import javax.inject.Inject
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
-const val TIMEOUT_MS: Long = 1000L
-const val REQUEST_INTERVAL_MS: Long = 100L
+const val TIMEOUT_MS: Long = 5000L
+const val REQUEST_INTERVAL_MS: Long = 1000L
 val DEFAULT_STATION: SavedProviders = SavedProviders(
     url = "http://192.168.1.1"
 )
 
-const val ACTUATOR: String = "/set_led"
+const val ACTUATOR: String = "/set_actuator"
 @HiltViewModel
 class WeatherStationViewModel @Inject constructor(
     private val savedProvidersDao: SavedProvidersDao,
@@ -192,33 +192,22 @@ class WeatherStationViewModel @Inject constructor(
     }
 
 
-    fun actuatorOn(url:String) {
-            toggleActuator(
-                true,
-                url
-            )
-    }
-
-    fun actuatorOff(url:String) {
-        toggleActuator(
-            false,
-            url
-        )
-    }
-
 
     fun toggleActuator(state: Boolean, url: String){
+        _isActuatorOn.value = state
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                Log.d("toggleActuator", "ActuatorState${state}")
+                val theUrl = "$url$ACTUATOR/$state"
+                Log.d("toggleActuator", "ActuatorState=${state}, url=$theUrl")
+
                 try {
-                    val response = client.post(url + ACTUATOR) {
+                    val response = client.post(theUrl) {
                         timeout {
                             requestTimeoutMillis = TIMEOUT_MS
                         }
                     }
                 } catch (e: Exception) {
-                    Log.e("toggleActuator", e.toString())
+                    Log.e("toggleActuator", "failed to toggle actuator: $e")
                 }
             }
         }

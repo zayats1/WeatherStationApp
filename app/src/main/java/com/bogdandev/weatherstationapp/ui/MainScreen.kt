@@ -2,7 +2,6 @@ package com.bogdandev.weatherstationapp.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -57,6 +56,8 @@ fun MainScreen(
                     modifier = modifier,
                     navController = navController,
                 )
+                GoControl(modifier = Modifier, navController = navController)
+
             }
         }
     }
@@ -79,28 +80,26 @@ fun Weather(
     fun roundIt(value: Double): String = "%.3f".format(value)
 
     Column(modifier)
-        {
-            DateAndTimeBar(modifier)
-            PressureBar(
-                pressure = roundIt(info.pressure) + pressureUnit,
-                modifier = modifier
-            )
-            TemperatureBar(
-                temperature = roundIt(info.temperature) + tempUnit,
-                modifier = modifier
-            )
-            Humidity(
-                humidity = roundIt(info.humidity) + "%",
-                modifier = modifier
-            )
-            NetworkStatus(
-                isConnected = isConnected,
-                modifier = modifier
-            )
-
-        }
+    {
+        DateAndTimeBar(modifier)
+        PressureBar(
+            pressure = roundIt(info.pressure) + pressureUnit,
+            modifier = modifier
+        )
+        TemperatureBar(
+            temperature = roundIt(info.temperature) + tempUnit,
+            modifier = modifier
+        )
+        Humidity(
+            humidity = roundIt(info.humidity) + "%",
+            modifier = modifier
+        )
+        NetworkStatus(
+            isConnected = isConnected,
+            modifier = modifier
+        )
     }
-
+}
 
 
 @Preview(showBackground = true)
@@ -109,63 +108,92 @@ fun Settings(
     modifier: Modifier = Modifier,
     navController: NavController = rememberNavController(),
 ) {
-
-
-        Button(
-            modifier = modifier
-                .size(150.dp)
-                .padding(end = 2.dp)
-                .clip(CircleShape),
-            colors = ButtonColors(
-                contentColor = Color.Magenta,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = Color.Transparent,
-                containerColor = Color.Transparent,
-            ),
-            onClick = {
-                navController.navigate(Screen.SETTINGS.toString())
-            }
-        ) {
-            Image(
-                painter = painterResource(
-                    R.drawable.settings_foreground
-                ),
-                contentDescription = null
-            )
+    Button(
+        modifier = modifier
+            .size(150.dp)
+            .padding(end = 2.dp)
+            .clip(CircleShape),
+        colors = ButtonColors(
+            contentColor = Color.Magenta,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = Color.Transparent,
+            containerColor = Color.Transparent,
+        ),
+        onClick = {
+            navController.navigate(Screen.SETTINGS.toString())
         }
-    }
-
-    @Preview(showBackground = true)
-    @Composable
-    fun GoChart(
-        modifier: Modifier = Modifier,
-        navController: NavController = rememberNavController(),
     ) {
-            Button(
-                modifier = modifier
-                    .size(150.dp)
-                    .padding(end = 2.dp)
-                    .clip(CircleShape),
-                colors = ButtonColors(
-                    contentColor = Color.Magenta,
-                    disabledContainerColor = Color.Transparent,
-                    disabledContentColor = Color.Transparent,
-                    containerColor = Color.Transparent,
-                ),
-                onClick = {
-                    navController.navigate(Screen.CHART.toString())
-                }
-            ) {
-                Image(
-                    painter = painterResource(
-                        R.mipmap.chart_foreground
-                    ),
-                    contentDescription = null
-                )
-            }
-        }
+        Image(
+            painter = painterResource(
+                R.drawable.settings_foreground
+            ),
+            contentDescription = null
+        )
+    }
+}
 
-    @Preview(showBackground = true)
+@Preview(showBackground = true)
+@Composable
+fun GoControl(
+    modifier: Modifier = Modifier,
+    navController: NavController = rememberNavController(),
+) {
+    Button(
+        modifier = modifier
+            .size(160.dp)
+            .padding(end = 2.dp)
+            .clip(CircleShape),
+        colors = ButtonColors(
+            contentColor = Color.Magenta,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = Color.Transparent,
+            containerColor = Color.Transparent,
+        ),
+        onClick = {
+            navController.navigate(Screen.CONTROL.toString())
+        }
+    ) {
+        Image(
+            painter = painterResource(
+                R.mipmap.led_on_foreground
+            ),
+            contentDescription = null
+        )
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun GoChart(
+    modifier: Modifier = Modifier,
+    navController: NavController = rememberNavController(),
+) {
+    Button(
+        modifier = modifier
+            .size(150.dp)
+            .padding(end = 2.dp)
+            .clip(CircleShape),
+        colors = ButtonColors(
+            contentColor = Color.Magenta,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = Color.Transparent,
+            containerColor = Color.Transparent,
+        ),
+        onClick = {
+            navController.navigate(Screen.CHART.toString())
+        }
+    ) {
+        Image(
+            painter = painterResource(
+                R.mipmap.chart_foreground
+            ),
+            contentDescription = null
+        )
+    }
+}
+
+@Preview(showBackground = true)
 @Composable
 fun NetworkStatus(modifier: Modifier = Modifier, isConnected: Boolean = false) {
     DisplayBar(modifier) {

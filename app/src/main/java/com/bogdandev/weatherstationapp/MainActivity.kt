@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.bogdandev.weatherstationapp.app.WeatherStationViewModel
 import com.bogdandev.weatherstationapp.ui.ChartScreen
+import com.bogdandev.weatherstationapp.ui.ControlScreen
 import com.bogdandev.weatherstationapp.ui.MainScreen
 import com.bogdandev.weatherstationapp.ui.Screen
 import com.bogdandev.weatherstationapp.ui.SettingsScreen
@@ -26,7 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val model: WeatherStationViewModel = hiltViewModel()
+            val model: WeatherStationViewModel = hiltViewModel() // todo: separate view models for these all screens
             val navController = rememberNavController()
             TheAppTheme {
 
@@ -50,6 +51,13 @@ class MainActivity : ComponentActivity() {
                     }
                     composable(route= Screen.CHART.toString()){
                         ChartScreen(
+                            modifier = Modifier,
+                            model = model,
+                            navController = navController
+                        )
+                    }
+                    composable(route= Screen.CONTROL.toString()){
+                        ControlScreen(
                             modifier = Modifier,
                             model = model,
                             navController = navController
