@@ -2,6 +2,7 @@ package com.bogdandev.weatherstationapp.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,16 +50,8 @@ fun MainScreen(
                 weatherInfo,
                 isSi,
                 isConnected,
+                navController,
             )
-            DisplayBar(modifier = modifier) {
-                Settings(modifier = modifier, navController = navController)
-                GoChart(
-                    modifier = modifier,
-                    navController = navController,
-                )
-                GoControl(modifier = Modifier, navController = navController)
-
-            }
         }
     }
 }
@@ -69,6 +62,7 @@ fun Weather(
     weatherInfo: WeatherInfo,
     isSi: Boolean,
     isConnected: Boolean,
+    navController: NavController = rememberNavController(),
 ) {
 
     val (info, tempUnit, pressureUnit) = if (isSi) {
@@ -98,6 +92,15 @@ fun Weather(
             isConnected = isConnected,
             modifier = modifier
         )
+        DisplayBar(modifier = modifier) {
+            Settings(modifier = modifier, navController = navController)
+            GoChart(
+                modifier = modifier,
+                navController = navController,
+            )
+            GoControl(modifier = Modifier, navController = navController)
+
+        }
     }
 }
 
@@ -110,8 +113,8 @@ fun Settings(
 ) {
     Button(
         modifier = modifier
-            .size(150.dp)
-            .padding(end = 2.dp)
+            .size(130.dp)
+            .padding(end = 1.dp)
             .clip(CircleShape),
         colors = ButtonColors(
             contentColor = Color.Magenta,
@@ -140,8 +143,8 @@ fun GoControl(
 ) {
     Button(
         modifier = modifier
-            .size(160.dp)
-            .padding(end = 2.dp)
+            .size(130.dp)
+            .padding(end = 1.dp)
             .clip(CircleShape),
         colors = ButtonColors(
             contentColor = Color.Magenta,
@@ -171,7 +174,7 @@ fun GoChart(
 ) {
     Button(
         modifier = modifier
-            .size(150.dp)
+            .size(130.dp)
             .padding(end = 2.dp)
             .clip(CircleShape),
         colors = ButtonColors(
@@ -231,9 +234,7 @@ fun NetworkStatus(modifier: Modifier = Modifier, isConnected: Boolean = false) {
 fun WeatherPreview() {
     Surface(
         modifier = Modifier
-            .padding(top = 25.dp)
-            .height(2000.dp)
-            .width(1080.dp)
+            .padding(top = 25.dp).fillMaxSize()
     ) {
         Weather(
             modifier = Modifier,
