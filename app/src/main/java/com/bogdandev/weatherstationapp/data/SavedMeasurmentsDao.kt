@@ -26,5 +26,12 @@ interface SavedMeasurementsDao {
         """
     )
     fun deleteMeasurements( timeFrom: Long, timeTo: Long)
+
+    @Query("""
+        SELECT * FROM SavedMeasurements
+        ORDER BY timestamp DESC
+        LIMIT :amount
+    """)
+    suspend fun getLatestMeasurements(amount:Int): List<SavedMeasurements>
 }
 

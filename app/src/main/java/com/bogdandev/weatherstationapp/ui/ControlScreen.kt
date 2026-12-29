@@ -12,10 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -44,9 +40,15 @@ fun ControlScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-        ActuatorControls(modifier=modifier, checked = isActuatorOn.value, onCheckedChange = { it
-            model.toggleActuator(it,model.savedProvider.value.url)
-        })
+            WeatherPredictionCard(
+                model = model,
+                modifier = Modifier.padding(12.dp)
+            )
+            ActuatorControls(modifier = modifier, checked = isActuatorOn.value, onCheckedChange = {
+                it
+                model.toggleActuator(it, model.savedProvider.value.url)
+            })
+
             DisplayBar(modifier = modifier) {
                 GoBack(modifier = modifier, navController = navController)
             }
@@ -58,7 +60,11 @@ fun ControlScreen(
 
 @Preview
 @Composable
-fun ActuatorControls(modifier: Modifier = Modifier, checked:Boolean  = false, onCheckedChange: (Boolean)->Unit  = {}) {
+fun ActuatorControls(
+    modifier: Modifier = Modifier,
+    checked: Boolean = false,
+    onCheckedChange: (Boolean) -> Unit = {}
+) {
     val icon = if (checked) {
         R.mipmap.led_on_foreground
     } else {

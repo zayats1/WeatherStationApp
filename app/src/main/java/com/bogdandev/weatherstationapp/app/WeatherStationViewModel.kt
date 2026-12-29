@@ -8,6 +8,8 @@ import com.bogdandev.weatherstationapp.data.SavedMeasurementsDao
 import com.bogdandev.weatherstationapp.data.SavedProviders
 import com.bogdandev.weatherstationapp.data.SavedProvidersDao
 import com.bogdandev.weatherstationapp.data.TimeRange
+import com.bogdandev.weatherstationapp.ml.WeatherClassifier
+import com.bogdandev.weatherstationapp.ml.WeatherPrediction
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -50,7 +52,8 @@ const val ACTUATOR: String = "/set_actuator"
 @HiltViewModel
 class WeatherStationViewModel @Inject constructor(
     private val savedProvidersDao: SavedProvidersDao,
-    private val savedMeasurementsDao: SavedMeasurementsDao
+    private val savedMeasurementsDao: SavedMeasurementsDao,
+    private val weatherClassifier: WeatherClassifier
 ) :
     ViewModel() {
     private var isActive = true
@@ -209,6 +212,35 @@ class WeatherStationViewModel @Inject constructor(
                 } catch (e: Exception) {
                     Log.e("toggleActuator", "failed to toggle actuator: $e")
                 }
+            }
+        }
+    }
+
+
+
+    private val _prediction = MutableStateFlow<WeatherPrediction?>(null)
+    val prediction: StateFlow<WeatherPrediction?> = _prediction.asStateFlow()
+
+    private val _predictionError = MutableStateFlow<String?>(null)
+    val predictionError: StateFlow<String?> = _predictionError.asStateFlow()
+
+    fun predictWeather() {
+        viewModelScope.launch {
+            try {
+                _predictionError.value = null
+
+                val measurements = withContext(Dispatchers.IO) {
+                    savedMeasurementsDao.getLatestMeasurements(WeatherClassifier.SEQUENCE_LENGTH)
+                }
+
+                val result = withContext(Dispatchers.Default) {
+                    weatherClassifier.predict(measurements)
+                }
+
+                _prediction.value = result
+
+            } catch (e: Exception) {
+                _predictionError.value = e.message ?: "Prediction failed"
             }
         }
     }
