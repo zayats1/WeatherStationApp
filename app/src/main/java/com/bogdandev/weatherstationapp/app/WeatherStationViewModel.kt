@@ -16,6 +16,7 @@ import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
+import io.ktor.client.request.post
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,12 +40,13 @@ import javax.inject.Inject
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
-const val TIMEOUT_MS: Long = 1000L
-const val REQUEST_INTERVAL_MS: Long = 100L
+const val TIMEOUT_MS: Long = 5000L
+const val REQUEST_INTERVAL_MS: Long = 1000L
 val DEFAULT_STATION: SavedProviders = SavedProviders(
     url = "http://192.168.1.1"
 )
 
+const val ACTUATOR: String = "/set_actuator"
 @HiltViewModel
 class WeatherStationViewModel @Inject constructor(
     private val savedProvidersDao: SavedProvidersDao,
@@ -63,6 +65,9 @@ class WeatherStationViewModel @Inject constructor(
         DEFAULT_STATION
     )
     val savedProvider = _savedProvider.asStateFlow()
+
+    private var _isActuatorOn = MutableStateFlow(false)
+    val isActuatorOn  = _isActuatorOn .asStateFlow()
 
     init {
         //Do your database's operations here
@@ -185,6 +190,29 @@ class WeatherStationViewModel @Inject constructor(
         }
 
     }
+
+
+
+    fun toggleActuator(state: Boolean, url: String){
+        _isActuatorOn.value = state
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                val theUrl = "$url$ACTUATOR/$state"
+                Log.d("toggleActuator", "ActuatorState=${state}, url=$theUrl")
+
+                try {
+                    val response = client.post(theUrl) {
+                        timeout {
+                            requestTimeoutMillis = TIMEOUT_MS
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.e("toggleActuator", "failed to toggle actuator: $e")
+                }
+            }
+        }
+    }
+
 
     private suspend fun fetchWeatherInfo(url: String) {
         _weatherInfo.value = WeatherInfo()

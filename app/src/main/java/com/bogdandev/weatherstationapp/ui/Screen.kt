@@ -4,4 +4,5 @@ enum class Screen {
     MAIN,
     SETTINGS,
     CHART,
+    CONTROL,
 }
