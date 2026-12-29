@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bogdandev.weatherstationapp.app.WeatherStationViewModel
 import kotlin.math.roundToInt
+import androidx.compose.runtime.collectAsState
 
 @Composable
 fun WeatherPredictionCard(
@@ -69,12 +70,18 @@ fun WeatherPredictionCard(
             // Prediction result
             if (prediction != null) {
                 val result = prediction!!
-
+                var predText = result.rainClass.displayName
+                if (predText.lowercase().contains("rain") ){
+                    predText += "\n Light on"
+                    model.toggleActuator(url = model.savedProvider.collectAsState().value.url, state = true)
+                } else {
+                    model.toggleActuator(url = model.savedProvider.collectAsState().value.url, state = false)
+                }
                 Column(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = result.rainClass.displayName,
+                        text = predText,
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
